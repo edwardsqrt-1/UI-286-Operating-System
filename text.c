@@ -13,6 +13,7 @@
 #include <string.h>
 #include <textmode.h>
 #include <speaker.h>
+#include <time.h>
 #include <disk.h>
 
 #undef DATA_SEGMENT
@@ -40,10 +41,11 @@ void main() {
 
     // Initialize temporary variables (place text buffer at address 0x10000)
     unsigned char x,y,i;
-    char c;
+    char c = 0;
     char __far * document = (char __far *) 0x10000000L;
     unsigned short p = 0;
     unsigned short tmp;
+    char file[12];
 
     // Initialize window
     TM_BlankScreen(0x30);
@@ -67,6 +69,41 @@ void main() {
         TM_PutChar(0xB3, TM_WIDTH-1, y, 0x3E);
     }
 
+    // Prompt for either a new document or to open a file
+    TM_PutStr("Welcome to the UI(286) Text Editor!", 1, 2, 0x3F);
+    TM_PutStr("What would you like to do?", 1, 3, 0x3F);
+    TM_PutStr("N = New Document", 1, 5, 0x3E);
+    TM_PutStr("O = Open File", 1, 6, 0x3D);
+    TM_PutStr("Q = Quit Program", 1, 7, 0x3C);
+    TM_SetCursor(1, 8);
+
+    // Hang until a character is selected
+    while (1) {
+      
+        // Get character
+        c = GetChar_H();
+
+        // Get a file's name with O
+        if (c == 'o' || c == 'O') {
+            TM_PutStr("I cannot open files at the moment, here's a new document", 1, 10, 0x34);
+            Delay(3000000);
+            break;
+
+        // Create a new buffer with N
+        } else if (c == 'n' || c == 'N') {
+            break;
+
+        // Exit the program with Q
+        } else if (c == 'q' || c == 'Q') return;
+
+
+    }
+
+    // Clear prompt
+    for (x = 1; x < TM_WIDTH-2; x++) 
+        for (y = 2; y < TM_HEIGHT-2; y++)
+            TM_ClearChar(x, y, 0x30);
+
     // Go to the beginning line of the text editor
     TM_SetCursor(1, 2);
     x = 1;
@@ -83,9 +120,9 @@ void main() {
 
             // Beep and do nothing else if at the very beginning
             if (p == 0) {
-                beep(1046, 25000);
-                beep(1196, 25000);
-                beep(1046, 25000);
+                Beep(1046, 25000);
+                Beep(1196, 25000);
+                Beep(1046, 25000);
                 continue;
             }
 
@@ -99,9 +136,9 @@ void main() {
                 if (y == 2) {
 
                     // Temporary code (will beep)
-                    beep(1046, 25000);
-                    beep(1196, 25000);
-                    beep(1046, 25000);
+                    Beep(1046, 25000);
+                    Beep(1196, 25000);
+                    Beep(1046, 25000);
                     continue;
 
                 } else { // Not on first row (go back to previous line)

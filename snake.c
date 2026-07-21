@@ -136,7 +136,7 @@ void main() {
         TM_PutChar(0xDB, snek.x, snek.y, snek.attr);
 
         // Delay by a split-second
-        delay(35000);
+        Delay(35000);
 
     }
 

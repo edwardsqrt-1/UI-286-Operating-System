@@ -1,7 +1,7 @@
 #include "speaker.h"
 
 // Beep noise
-void beep(short freq, unsigned long delay) {
+void Beep(short freq, unsigned long delay) {
 
     // Split the least significant 32-bits into high part of the delay and low part respectively
     short h_delay = delay >> 16;

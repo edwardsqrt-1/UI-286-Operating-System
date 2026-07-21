@@ -43,7 +43,7 @@ void UpdateClock() {
     struct rtc_time* clock = (struct rtc_time*) mem(0x2260);
 
     // Get the clock value
-    gettime(clock);
+    GetTime(clock);
 
     /* Print the time in the format hh:mm */
     // Get Hour
@@ -255,8 +255,8 @@ void main286() {
 
     // Beep for a specified amount of times while increasing the frequency
     for (i = 0; i < 5; i++) {
-        beep(1046-i*i*10, 75000);
-        delay(500);
+        Beep(1046-i*i*10, 75000);
+        Delay(500);
     }
 
     // Clear screen
@@ -302,9 +302,9 @@ void main286() {
 
                 } else if (i == 0) { // If at beginning already, make a noise
 
-                    beep(1046, 25000);
-                    beep(1196, 25000);
-                    beep(1046, 25000);
+                    Beep(1046, 25000);
+                    Beep(1196, 25000);
+                    Beep(1046, 25000);
 
                 }
 

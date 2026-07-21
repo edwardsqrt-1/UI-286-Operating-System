@@ -143,8 +143,8 @@ void main() {
         for (y = 0; y < TM_HEIGHT; y++) {
             TM_PutChar(rainbow[i][0], x, y, rainbow[i][1]);
         }
-        for (freq = 500; freq <= 1000; freq += 100) beep(freq, 5000);
-        delay(25000);
+        for (freq = 500; freq <= 1000; freq += 100) Beep(freq, 5000);
+        Delay(25000);
         i = (i + 1) % 9;
     }
 
@@ -166,7 +166,7 @@ void main() {
     PrintBigChar(RP, 55, 10, 0x0F);
 
     // Delay for 2 seconds before prompting for a key
-    delay(2000000);
+    Delay(2000000);
 
     // Clear bottom bar and ask for a key to continue
     for (x = 0; x < TM_WIDTH; x++) TM_ClearChar(x, TM_HEIGHT-1, 0x00);
