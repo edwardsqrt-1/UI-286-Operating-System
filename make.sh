@@ -28,7 +28,9 @@ nasm -f bin boot.asm -o boot.img -dfloppy=$1
 # Set up the disk image
 udisksctl loop-setup -f boot.img
 udisksctl mount -b /dev/loop0
-cp kernel.bin /media/ebierens/disk/
-cp *.286 /media/ebierens/disk/
+cp kernel.bin /run/media/$USER/disk/
+cp *.286 /run/media/$USER/disk/
+cp LICENSE.gpl /run/media/$USER/disk/
+cp README.md /run/media/$USER/disk/
 udisksctl unmount -b /dev/loop0
 udisksctl loop-delete -b /dev/loop0

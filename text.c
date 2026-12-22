@@ -48,33 +48,33 @@ void main() {
     char file[12];
 
     // Initialize window
-    TM_BlankScreen(0x30);
-    TM_TUIInit("\xDB UI(286) TEXT \xDB", 0x3B);
+    TM_BlankScreen(BG_TEAL);
+    TM_TUIInit("\xDB UI(286) TEXT \xDB", BG_TEAL | FG_CYAN);
 
     // Place corner window characters
-    TM_PutChar(0xD5, 0, 1, 0x3E);
-    TM_PutChar(0xD4, 0, TM_HEIGHT-2, 0x3E);
-    TM_PutChar(0xB8, TM_WIDTH-1, 1, 0x3E);
-    TM_PutChar(0xBE, TM_WIDTH-1, TM_HEIGHT-2, 0x3E);
+    TM_PutChar(0xD5, 0, 1, BG_TEAL | FG_YELLOW);
+    TM_PutChar(0xD4, 0, TM_HEIGHT-2, BG_TEAL | FG_YELLOW);
+    TM_PutChar(0xB8, TM_WIDTH-1, 1, BG_TEAL | FG_YELLOW);
+    TM_PutChar(0xBE, TM_WIDTH-1, TM_HEIGHT-2, BG_TEAL | FG_YELLOW);
 
     // Draw horizontal window lines
     for (x = 1; x < TM_WIDTH-1; x++) {
-        TM_PutChar(0xCD, x, 1, 0x3E);
-        TM_PutChar(0xCD, x, TM_HEIGHT-2, 0x3E);
+        TM_PutChar(0xCD, x, 1, BG_TEAL | FG_YELLOW);
+        TM_PutChar(0xCD, x, TM_HEIGHT-2, BG_TEAL | FG_YELLOW);
     }
 
     // Draw vertical window lines
     for (y = 2; y < TM_HEIGHT-2; y++) {
-        TM_PutChar(0xB3, 0, y, 0x3E);
-        TM_PutChar(0xB3, TM_WIDTH-1, y, 0x3E);
+        TM_PutChar(0xB3, 0, y, BG_TEAL | FG_YELLOW);
+        TM_PutChar(0xB3, TM_WIDTH-1, y, BG_TEAL | FG_YELLOW);
     }
 
     // Prompt for either a new document or to open a file
-    TM_PutStr("Welcome to the UI(286) Text Editor!", 1, 2, 0x3F);
-    TM_PutStr("What would you like to do?", 1, 3, 0x3F);
-    TM_PutStr("N = New Document", 1, 5, 0x3E);
-    TM_PutStr("O = Open File", 1, 6, 0x3D);
-    TM_PutStr("Q = Quit Program", 1, 7, 0x3C);
+    TM_PutStr("Welcome to the UI(286) Text Editor!", 1, 2, BG_TEAL | FG_WHITE);
+    TM_PutStr("What would you like to do?", 1, 3, BG_TEAL | FG_WHITE);
+    TM_PutStr("N = New Document", 1, 5, BG_TEAL | FG_YELLOW);
+    TM_PutStr("O = Open File", 1, 6, BG_TEAL | FG_MAGENTA);
+    TM_PutStr("Q = Quit Program", 1, 7, BG_TEAL | FG_RED);
     TM_SetCursor(1, 8);
 
     // Hang until a character is selected
@@ -85,7 +85,7 @@ void main() {
 
         // Get a file's name with O
         if (c == 'o' || c == 'O') {
-            TM_PutStr("I cannot open files at the moment, here's a new document", 1, 10, 0x34);
+    	    TM_PutStr("I cannot open files at the moment, here's a new document", 1, 10, BG_TEAL | FG_RED);
             Delay(3000000);
             break;
 
@@ -102,7 +102,7 @@ void main() {
     // Clear prompt
     for (x = 1; x < TM_WIDTH-2; x++) 
         for (y = 2; y < TM_HEIGHT-2; y++)
-            TM_ClearChar(x, y, 0x30);
+            TM_ClearChar(x, y, BG_TEAL);
 
     // Go to the beginning line of the text editor
     TM_SetCursor(1, 2);
@@ -148,7 +148,7 @@ void main() {
                     x = TM_WIDTH-2;
 
                     // Decrease current X coordinate until it reaches beginning or finds end of the line on display
-                    TM_ClearChar(x, y, 0x3E);
+                    TM_ClearChar(x, y, BG_TEAL);
                     while (TM_PeekChar(x-1,y) == 0 && x > 1) {
                         x--;
                     }
@@ -158,7 +158,7 @@ void main() {
             // If not at beginning of line, just clear the current character and go back
             } else {
                 x--;
-                TM_ClearChar(x, y, 0x3E);
+                TM_ClearChar(x, y, BG_TEAL);
             }
 
             // Reset Cursor and continue
@@ -177,7 +177,7 @@ void main() {
         // Print out character 
         if (c != 0xD) {
             document[p] = c;
-            TM_PutChar(c, x, y, 0x3F);
+            TM_PutChar(c, x, y, BG_TEAL | FG_WHITE);
             x++;
         }
 

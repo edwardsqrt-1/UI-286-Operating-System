@@ -14,6 +14,23 @@
 #include <time.h>
 #include <speaker.h>
 
+// Entry point (do not modify, copy and paste this to the beginning of your program after your includes)
+void main();
+void __far entrypoint() {
+
+    // Set the data segment
+    __asm {
+        mov ax, 0x0480
+        mov ds, ax
+    }
+
+    // Call the program's main function
+    main();
+
+    // Exit back into the kernel
+    return;
+}
+
 // Table for the character and attribute bytes for a rainbow
 char rainbow[9][2] = {
     {0x00, 0x4C},
@@ -90,23 +107,6 @@ char RP[5][6] = {
     {0x20,0x20,0xDB,0x20,0x20,0x00}
 };
 
-// Entry point (do not modify, copy and paste this to the beginning of your program after your includes)
-void main();
-void __far entrypoint() {
-
-    // Set the data segment
-    __asm {
-        mov ax, 0x0480
-        mov ds, ax
-    }
-
-    // Call the program's main function
-    main();
-
-    // Exit back into the kernel
-    return;
-}
-
 // Print a big character as shown above
 void PrintBigChar(char big_c[5][6], unsigned char x, unsigned char y, unsigned char attr) {
 
@@ -151,26 +151,26 @@ void main() {
     // Create a black box with grey outline near the center
     for (x = 17; x <= 60; x++) {
         for (y = 8; y <= 16; y++) {
-            if (x == 17 || x == 60 || y == 8 || y == 16) TM_ClearChar(x, y, 0x70);
-            else TM_ClearChar(x, y, 0x10);
+            if (x == 17 || x == 60 || y == 8 || y == 16) TM_ClearChar(x, y, BG_GREY);
+            else TM_ClearChar(x, y, BG_BLACK);
         }
     }
 
     // Print out "UI(286)" with the large letters
-    PrintBigChar(U, 19, 10, 0x0C);
-    PrintBigChar(I, 26, 10, 0x0C);
-    PrintBigChar(LP, 32, 10, 0x0F);
-    PrintBigChar(TWO, 38, 10, 0x0B);
-    PrintBigChar(EIGHT, 44, 10, 0x0B);
-    PrintBigChar(SIX, 50, 10, 0x0B);
-    PrintBigChar(RP, 55, 10, 0x0F);
+    PrintBigChar(U, 19, 10, BG_BLACK | FG_LIGHTRED);
+    PrintBigChar(I, 26, 10, BG_BLACK | FG_LIGHTRED);
+    PrintBigChar(LP, 32, 10, BG_BLACK | FG_WHITE);
+    PrintBigChar(TWO, 38, 10, BG_BLACK | FG_CYAN);
+    PrintBigChar(EIGHT, 44, 10, BG_BLACK | FG_CYAN);
+    PrintBigChar(SIX, 50, 10, BG_BLACK | FG_CYAN);
+    PrintBigChar(RP, 55, 10, BG_BLACK | FG_WHITE);
 
     // Delay for 2 seconds before prompting for a key
     Delay(2000000);
 
     // Clear bottom bar and ask for a key to continue
-    for (x = 0; x < TM_WIDTH; x++) TM_ClearChar(x, TM_HEIGHT-1, 0x00);
-    TM_PutStr("Press any key to continue...", 0, TM_HEIGHT-1, 0x0F);
+    for (x = 0; x < TM_WIDTH; x++) TM_ClearChar(x, TM_HEIGHT-1, BG_BLACK);
+    TM_PutStr("Press any key to continue...", 0, TM_HEIGHT-1, BG_BLACK | FG_WHITE);
     GetChar_H();
 
 }

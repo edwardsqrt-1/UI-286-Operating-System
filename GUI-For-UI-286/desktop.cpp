@@ -53,8 +53,8 @@ void Splash() {
     unsigned char mov;
 
     // Print text on boot screen
-    GM_PutStr("GUI for UI(286)", 260, 235, 0xF, 0xFF);
-    GM_PutStr("Now loading...", 264, 260, 0xB, 0xFF);
+    GM_PutStr("GUI for UI(286)", 260, 235, C_WHITE, C_NONE);
+    GM_PutStr("Now loading...", 264, 260, C_CYAN, C_NONE);
 
     // The loading bar (updates every 0.25 seconds)
     for (mov = 0; mov < 16; mov++) {
@@ -72,13 +72,11 @@ void ShutdownPC() {
     
     // Print shutdown screen
     GM_BlankScreen(0x0);
-    GM_PutStr("UI(286) was closed by the user.", 1, 1, 0xF, 0x0);
-    GM_PutStr("You may now shut your computer down safely.", 1, 12, 0xA, 0x0);
+    GM_PutStr("UI(286) was closed by the user.", 1, 1, C_WHITE, C_BLACK);
+    GM_PutStr("You may now shut your computer down safely.", 1, 12, C_LIME, C_BLACK);
     
-    // Do no operations
-    while (1) __asm {
-        nop
-    }
+    // Halt
+    while (1); 
 }
 
 // Exit GUI function
@@ -126,25 +124,25 @@ void guiroot() {
     // Test widget 0 on the left
     PanelActionWidget label(0, 150, p.Height(), 0);
     RegisterWidget(&label);
-    label.SetColor(0x7);
+    label.SetColor(C_LIGHTGREY);
     p.AddWidget(&label);
 
     // Test widget 1 on the 3rd furthest from the right
     PanelActionWidget shutdown(440, 50, p.Height(), ShutdownPC);
     RegisterWidget(&shutdown);
-    shutdown.SetColor(0x4);
+    shutdown.SetColor(C_RED);
     p.AddWidget(&shutdown);
 
     // Test widget 2 on the 2nd furthest from the right
     PanelActionWidget ret(490, 50, p.Height(), ExitGUI);
     RegisterWidget(&ret);
-    ret.SetColor(0x5);
+    ret.SetColor(C_MAGENTA);
     p.AddWidget(&ret);
 
     // Test widget 3 on the right side of the panel
     PanelClockWidget panel_clock(540, 100, p.Height());
     RegisterWidget(&panel_clock);
-    panel_clock.SetColor(0x3);
+    panel_clock.SetColor(C_TEAL);
     p.AddWidget(&panel_clock);
 
     // Set the screen mode to be Mode 0x12 and point a buffer at memory
@@ -154,7 +152,7 @@ void guiroot() {
     Splash();
 
     // Clear the desktop with blue
-    GM_BlankScreen(0x1);
+    GM_BlankScreen(C_BLUE);
 
     // Draw the desktop background
     for (y = 0; y < 480 - p.Height(); y++) {

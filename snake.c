@@ -56,13 +56,14 @@ void main() {
     int i = 0;
     char c = 0;
     unsigned char x,y;
-    unsigned char buffer_char[16][5];
-    unsigned char buffer_attr[16][5];
+    unsigned char buffer_char[40][15];
+    unsigned char buffer_attr[40][15];
     struct Snake snek;
+    unsigned long time_delay = 35000;
 
     // Initialize window
-    TM_BlankScreen(0x50);
-    TM_TUIInit("\xDB SNAKE! \xDB", 0x4C);
+    TM_BlankScreen(BG_PURPLE);
+    TM_TUIInit("\xDB SNAKE! \xDB", BG_RED | FG_MAGENTA);
 
     // Initialize snake
     snek.x = 0;
@@ -97,11 +98,11 @@ void main() {
                     for (x = 32; x < 48; x++) {
                         buffer_char[x-32][y-10] = TM_PeekChar(x, y);
                         buffer_attr[x-32][y-10] = (TM_PeekBG(x, y) << 4) | TM_PeekFG(x,y);
-                        if (x == 32 || x == 47 || y == 10 || y == 14) TM_PutChar(0xDB, x, y, 0x5F);
-                        else TM_PutChar(0xDB, x, y, 0x54);
+                        if (x == 32 || x == 47 || y == 10 || y == 14) TM_PutChar(0xDB, x, y, BG_PURPLE | FG_WHITE);
+                        else TM_PutChar(0xDB, x, y, BG_RED | FG_RED);
                     } 
                 }
-                TM_PutStr("Paused", 35, 12, 0x4F);
+                TM_PutStr("Paused", 35, 12, BG_RED | FG_WHITE);
 
                 // Wait until space is pressed again
                 c = 0;
@@ -114,6 +115,44 @@ void main() {
             case 'c': // Change color
                 snek.attr = (0xF0 & snek.attr) | ((snek.attr + 1) & 0x0F);
                 break;
+	    case ']': // Speed up snake
+		time_delay -= 5000;
+		break;
+	    case '[': // Slow down snake
+		time_delay += 5000;
+		break;
+	    case 'h': // Get help for the snake game
+	    case '/': // Alternate help key
+	    case '?': // Alternate help key
+		
+		// Create background box for help meny
+                for (y = 6; y < 19; y++) {
+                    for (x = 20; x < 60; x++) {
+                        buffer_char[x-20][y-6] = TM_PeekChar(x, y);
+                        buffer_attr[x-20][y-6] = (TM_PeekBG(x, y) << 4) | TM_PeekFG(x,y);
+                        if (x == 20 || x == 59 || y == 6 || y == 18) TM_PutChar(0xDB, x, y, BG_PURPLE | FG_WHITE);
+                        else TM_PutChar(0xDB, x, y, BG_RED | FG_RED);
+                    } 
+                }
+
+		// Show help text
+                TM_PutStr("Snake Help:", 35, 8, BG_RED | FG_WHITE);
+		TM_PutStr("W,S,A,D - Up, Down, Left & Right", 22, 10, BG_RED | FG_WHITE);
+		TM_PutStr("C - Change Snake Color", 22, 11, BG_RED | FG_WHITE);
+		TM_PutStr("Spacebar - Pause/Resume", 22, 12, BG_RED | FG_WHITE);
+		TM_PutStr("[ and ] - Decrease/Increase Speed", 22, 13, BG_RED | FG_WHITE);
+		TM_PutStr("H or / - Display this help screen", 22, 14, BG_RED | FG_WHITE);
+		TM_PutStr("Press any key to resume", 28, 16, BG_RED | FG_WHITE | CHAR_BLINK);
+
+                // Wait until any key is pressed
+                c = 0;
+                while (!c) c = GetChar();
+
+                // Clear help screen
+                for (y = 6; y < 19; y++) for (x = 20; x < 60; x++) TM_PutChar(buffer_char[x-20][y-6], x, y, buffer_attr[x-20][y-6]);
+
+
+		break;
         }
 
         // Go once in that direction
@@ -136,7 +175,7 @@ void main() {
         TM_PutChar(0xDB, snek.x, snek.y, snek.attr);
 
         // Delay by a split-second
-        Delay(35000);
+        Delay(time_delay);
 
     }
 

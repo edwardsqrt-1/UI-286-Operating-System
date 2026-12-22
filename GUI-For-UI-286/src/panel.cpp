@@ -32,8 +32,8 @@ PanelActionWidget::PanelActionWidget(unsigned short start, unsigned short len, u
     estate.h = panel_height;
 
     // Set colors
-    fill_color = 0x1;
-    border_color = 0xF;
+    fill_color = C_BLUE;
+    border_color = C_WHITE;
 
     execute = target;
 
@@ -42,7 +42,7 @@ PanelActionWidget::PanelActionWidget(unsigned short start, unsigned short len, u
 // On click, execute the embedded function
 void PanelActionWidget::MouseDown() {
     aux_fill_color = fill_color;
-    fill_color = 0xF;
+    fill_color = C_WHITE;
     Draw();
 }
 
@@ -65,8 +65,8 @@ PanelClockWidget::PanelClockWidget(unsigned short start, unsigned short len, uns
     estate.h = panel_height;
 
     // Set colors
-    fill_color = 0x1;
-    border_color = 0xF;
+    fill_color = C_BLUE;
+    border_color = C_WHITE;
 
     // Set initial function to null
     GetTime(&val);
@@ -85,18 +85,18 @@ void PanelClockWidget::UpdateTime() {
 
     // Print hour
     if (val.hour < 10) {
-        GM_PutUInt(0, x, y, 0xF, fill_color);
-        GM_PutUInt(val.hour, x+8, y, 0xF, fill_color);
-    } else GM_PutUInt(val.hour, x, y, 0xF, fill_color);
+        GM_PutUInt(0, x, y, C_WHITE, fill_color);
+        GM_PutUInt(val.hour, x+8, y, C_WHITE, fill_color);
+    } else GM_PutUInt(val.hour, x, y, C_WHITE, fill_color);
 
     // Print the colon seperating hour and minute
-    GM_PutChar(':', x+16, y, 0xF, fill_color);
+    GM_PutChar(':', x+16, y, C_WHITE, fill_color);
 
     // Print the minute
     if (val.minute < 10) {
-        GM_PutUInt(0, x+24, y, 0xF, fill_color);
-        GM_PutUInt(val.minute, x+32, y, 0xF, fill_color);
-    } else GM_PutUInt(val.minute, x+24, y, 0xF, fill_color);
+        GM_PutUInt(0, x+24, y, C_WHITE, fill_color);
+        GM_PutUInt(val.minute, x+32, y, C_WHITE, fill_color);
+    } else GM_PutUInt(val.minute, x+24, y, C_WHITE, fill_color);
 
 }
 
@@ -117,16 +117,16 @@ void PanelClockWidget::OnClick() {
 // Initialize panel at a height of 32 pixels, teal as the main fill color, cyan as the auxillary, white border, and "GUI286 Panel" as default label
 Panel::Panel() {
     panel_height = 32;
-    fill_color = 0xB;
-    border = 0xF;
+    fill_color = C_CYAN;
+    border = C_WHITE;
     widget_count = 0;
 }
 
 // Initialize panel at a custom height; other values do not change
 Panel::Panel(unsigned short height) {
     panel_height = height;
-    fill_color = 0xB;
-    border = 0xF;
+    fill_color = C_CYAN;
+    border = C_WHITE;
     widget_count = 0;
 }
 

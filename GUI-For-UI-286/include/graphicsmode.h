@@ -5,7 +5,32 @@
 // Defining the width and height of text mode as 80x25
 #define HEIGHT 480
 #define WIDTH 640
-#define TM_BYTES_PER_PIXEL 2
+
+/* Color Options for Text Mode */
+
+// Defining foreground colors
+#define C_BLACK 0x00
+#define C_BLUE 0x01
+#define C_GREEN 0x02
+#define C_TEAL 0x03
+#define C_RED 0x04
+#define C_PURPLE 0x05
+#define C_BROWN 0x06
+#define C_LIGHTGREY 0x07
+#define C_DARKGREY 0x08
+#define C_LIGHTBLUE 0x09
+#define C_LIME 0x0A
+#define C_CYAN 0x0B
+#define C_LIGHTRED 0x0C
+#define C_MAGENTA 0x0D
+#define C_YELLOW 0x0E
+#define C_WHITE 0x0F
+
+// Transparent color (two terms for it)
+#define C_NONE 0xFF
+#define C_TRANSPARENT 0xFF
+
+/* Functions for Graphics Mode */
 
 // Pointer to backup screen buffer
 extern unsigned char __far * screen_buffer;

@@ -23,10 +23,10 @@ Window::Window() {
     view.h = estate.h - 18;
 
     // Set default colors
-    window_color = 0xD;
-    title_color = 0xB;
-    outer_border_color = 0x0;
-    inner_border_color = 0xF;
+    window_color = C_MAGENTA;
+    title_color = C_CYAN;
+    outer_border_color = C_BLACK;
+    inner_border_color = C_WHITE;
 
 }
 
@@ -75,7 +75,7 @@ void Window::Draw() {
             else if (
                 x > estate.x + estate.w - 15 && x < estate.x + estate.w - 3 && 
                 y < estate.y + 14 && y > estate.y + 2
-            ) GM_PutPixel(x, y, 0xC);
+            ) GM_PutPixel(x, y, C_LIGHTRED);
 
             // Draw the inside of the borders
             else if (
@@ -107,7 +107,7 @@ void Window::MouseDown(unsigned short x, unsigned short y) {
     if (x < estate.x + estate.w && x > estate.x + estate.w - 15 && y > estate.y && y < estate.y + 14) {
         for (x = estate.x + estate.w - 14; x < estate.x + estate.w - 3; x++) {
             for (y = estate.y + 3; y < estate.y + 14; y++) {
-                GM_PutPixel(x, y, 0xF);
+                GM_PutPixel(x, y, C_WHITE);
             }
         }
     }
@@ -179,7 +179,7 @@ void Window::OnClick(unsigned short x, unsigned short y) {
     if (x < estate.x + estate.w && x > estate.x + estate.w - 15 && y > estate.y && y < estate.y + 14) {
         for (x = estate.x + estate.w - 14; x < estate.x + estate.w - 3; x++) {
             for (y = estate.y + 3; y < estate.y + 14; y++) {
-                GM_PutPixel(x, y, 0xC);
+                GM_PutPixel(x, y, C_LIGHTRED);
             }
         }
         return;
@@ -271,7 +271,7 @@ void Label::Draw() {
         }
 
         // Draw character and advance by 8 pixels
-        GM_PutChar(label_text[ci], x, y, 0x0, 0xFF);
+        GM_PutChar(label_text[ci], x, y, C_BLACK, C_NONE);
         x += 8;
 
     }
@@ -284,7 +284,7 @@ Button::Button(Window* w, char* str, void (*target)(Button*)) {
     
     // Initialize button contents
     button_text = str;
-    fill_color = 0xF;
+    fill_color = C_WHITE;
     estate.x = 0;
     estate.y = 0;
     estate.w = 50;
@@ -302,7 +302,7 @@ Button::Button(Window* w, char* str, unsigned short x, unsigned short y, void (*
     
     // Initialize button contents
     button_text = str;
-    fill_color = 0xF;
+    fill_color = C_WHITE;
     estate.x = x;
     estate.y = y;
     estate.w = 50;
@@ -324,24 +324,24 @@ void Button::Draw() {
         for (y = parent->GetViewport()->y + estate.y; y < parent->GetViewport()->y + estate.y + estate.h; y++) {
             if (x == parent->GetViewport()->x + estate.x || x == parent->GetViewport()->x + estate.x + estate.w - 1
                 || y == parent->GetViewport()->y + estate.y || y == parent->GetViewport()->y + estate.y + estate.h - 1) 
-                    GM_PutPixel(x, y, 0x0);
+                    GM_PutPixel(x, y, C_BLACK);
             else GM_PutPixel(x, y, fill_color);
         }
     }
 
     // Draw the label onto the button
-    GM_PutStr(button_text, parent->GetViewport()->x + estate.x + 4, parent->GetViewport()->y + estate.y + (estate.h / 2 - 5), 0x0, 0xFF);
+    GM_PutStr(button_text, parent->GetViewport()->x + estate.x + 4, parent->GetViewport()->y + estate.y + (estate.h / 2 - 5), C_BLACK, C_NONE);
 }
 
 // Mouse was pressed at this button (change color of button to show it was pressed)
 void Button::MouseDown() {
-    fill_color = 0xE;
+    fill_color = C_YELLOW;
     Draw();
 }
 
 // Click event for the button (change color back and perform the selected click action)
 void Button::OnClick() { 
-    fill_color = 0xF;
+    fill_color = C_WHITE;
     Draw();
     action(this); 
 }
