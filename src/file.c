@@ -93,6 +93,25 @@ struct FATEntry* FindFile(char* name, struct FATEntry* fileSource) {
     
 }
 
+// Open a file and place the contents in a memory address
+short OpenFile(char* name, char __far* addr) {
+	
+    struct FATEntry* ent;
+    char res = ReadSector(SPF+3, 0x10000L, (MAX_ENTRIES*0x40) / 512, 0);
+    unsigned long addr_int = (unsigned long) addr;
+    //if (res < 0) return -1;
+                
+    ent = FindFile(name, (struct FATEntry*) mem(0x10000L));
+    if (!ent) return -2;
+
+    // Load entry
+    res = ReadSector((ent->sector)+(SPF+3+ROOT_DIRS)*SPC - 2, (addr_int >> 12) + (addr_int & 0xFFFF), (ent->size >> 9), 0);
+    //if (res == -1) return -1;
+
+    // Return if successful
+    return 0;
+}
+
 // Create an empty file on the disk
 short CreateFile(char* name, struct FATEntry* fileSource) {
 

@@ -26,12 +26,13 @@ struct FATEntry {
 // Function to find a file on the disk; -1 = no file, 0..MAX_ENTRIES-1 = index of file
 struct FATEntry* FindFile(char* name, struct FATEntry* fileSource);
 
-// Functions to create and delete files on the disk
+// Functions to open, create, and delete files on the disk
 // 0 = Success
-// 1 = Disk read error
+// 1 = Disk read error (not working at the moment)
 // 2 = File not found
-// 3 = Disk write error
-// 4 = Maximum entries in disk reached
+// 3 = Disk write error (Only works for creating and deleting)
+// 4 = Maximum entries in disk reached (only works for creating)
+short OpenFile(char* name, char __far* addr);
 short CreateFile(char* name, struct FATEntry* fileSource);
 short DeleteFile(char* name, struct FATEntry* fileSource);
 

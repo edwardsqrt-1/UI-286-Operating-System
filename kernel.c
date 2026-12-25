@@ -260,6 +260,7 @@ void main286() {
     char* namebuff = (char*) mem(0x22D0);
     short* memsize_loc = (short*) mem(0x22FD);
     char* disk_descriptor_loc = (char*) mem(0x22FF);
+    char __far* proglocation = (char __far*) ((((unsigned long) PROGRAM_LOAD_SEGMENT) << 16) + PROGRAM_LOAD_OFFSET);
 
     // Temporary variables
     struct FATEntry* ent;
@@ -524,29 +525,21 @@ void main286() {
                 
             default: // Unknown 
 
-                res = ReadSector(SPF+3, 0x7C00, (MAX_ENTRIES*0x40) / 512, 0);
-                if (res < 0) {
-                    ++y;
-                    if (y >= TM_HEIGHT - 1) {
-                        ScrollConsoleDown(BG_TEAL);
-                        y = TM_HEIGHT - 2;
-                    }
-                    TM_PutStr("Disk failed to load, is it inserted?", 1, y, BG_TEAL | FG_RED);
-                    UpdateClock();
-                    break;
-                }
-            
-                // Look for executable
+                // Look for an application with the given name and open it into the location
                 StrCat(keybuff, ".286");
-                ent = FindFile(keybuff, (struct FATEntry*) mem(0x7C00));
+                res = OpenFile(keybuff, proglocation);
 
-                // Check if the entry exists
-                if (ent) {                    
+                // Check the result of the attempt to open
+                switch (res) {
+                    case -1: // Disk read error (disabled at the moment)
 
-                    // Load entry
-                    sectors = ent->size >> 9;
-                    res = ReadSector((ent->sector)+(SPF+3+ROOT_DIRS)*SPC - 2, (PROGRAM_LOAD_SEGMENT * 16 + PROGRAM_LOAD_OFFSET) , sectors, 0);
-                    if (res < 0) {
+                        if (y >= TM_HEIGHT - 1) {
+                            ScrollConsoleDown(BG_TEAL);
+                            y = TM_HEIGHT - 2;
+                        }
+                        TM_PutStr("ERROR: Disk could not be read from.", 1, y, BG_TEAL | FG_RED);
+
+                    case -2: // File cannot be found
 
                         // Scroll down to the next line
                         ++y;
@@ -555,28 +548,14 @@ void main286() {
                             y = TM_HEIGHT - 2;
                         }
 
-                        // Print out a failed to load sectors command
-                        TM_PutStr("Failed to load program data!", 1, y, BG_TEAL | FG_RED);
+                        // Print out an unknown command
+                        TM_PutStr(unknown, 1, y, BG_TEAL | FG_RED);
+                        break;
 
-                    // Otherwise, it is ready for the program to load
-                    } else CallApp();
+                    default: // File was found and loaded
+                        CallApp();
+                        break;
 
-                    // Ensure clock is updated after the program returns back to UI(286), then go to preparations for the CLI
-                    UpdateClock();
-                    break;
-
-                } else { // Entry does not exist
-
-                    // Scroll down to the next line
-                    ++y;
-                    if (y >= TM_HEIGHT - 1) {
-                        ScrollConsoleDown(BG_TEAL);
-                        y = TM_HEIGHT - 2;
-                    }
-
-                    // Print out an unknown command
-                    TM_PutStr(unknown, 1, y, BG_TEAL | FG_RED);
-                    break;
                 }
 
         }   

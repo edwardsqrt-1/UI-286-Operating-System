@@ -2,9 +2,15 @@
 #define GRAPHICSMODE_H
 #include <charmap.h>
 
-// Defining the width and height of text mode as 80x25
+/* Dimensions for each of the VGA graphics modes */
+
+// Defining the width and height of graphics mode as 640x480
 #define HEIGHT 480
 #define WIDTH 640
+
+// Specify boot screen with the 320x200 mode
+#define BOOT_HEIGHT 200
+#define BOOT_WIDTH 320
 
 /* Color Options for Text Mode */
 
@@ -17,7 +23,9 @@
 #define C_PURPLE 0x05
 #define C_BROWN 0x06
 #define C_LIGHTGREY 0x07
+#define C_LIGHTGRAY 0x07 // Disambiguation
 #define C_DARKGREY 0x08
+#define C_DARKGRAY 0x08 // Disambiguation
 #define C_LIGHTBLUE 0x09
 #define C_LIME 0x0A
 #define C_CYAN 0x0B
@@ -28,9 +36,9 @@
 
 // Transparent color (two terms for it)
 #define C_NONE 0xFF
-#define C_TRANSPARENT 0xFF
+#define C_TRANSPARENT 0xFF // Disambiguation
 
-/* Functions for Graphics Mode */
+/* Functions for Graphics Mode (mainly for the 640x480 mode but some will work on 320x200) */
 
 // Pointer to backup screen buffer
 extern unsigned char __far * screen_buffer;

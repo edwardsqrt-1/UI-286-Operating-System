@@ -4,8 +4,9 @@
  * Date Created: Sunday April 12th, 2026
  * 
  * Description: A Command Line Interface is not enough for the modern day; as such UI(286) has an
- * optional Graphical User Interface Shell that it can run. For now, this displays a demo screen with a character 
- * map for 10 seconds, then exits. 
+ * optional Graphical User Interface Shell that it can run. It shows a boot screen based on the 'SPLASH.RLE'
+ * file that is on the disk (lacking this will just show an error on the screen but will still continue through), and
+ * will boot into a desktop with (partially working) mouse support and a desktop layout. 
  * 
  */
 
@@ -17,6 +18,9 @@
 #include <mouse.h>
 #include <window.h>
 #include <widget.h>
+#include <disk.h>
+#include <file.h>
+#include <bmp.h>
 
 // Externally define the cursor and background maps
 extern unsigned char default_cursor[80];
@@ -44,27 +48,122 @@ void __far entrypoint() {
 // Flag to determine whether the GUI is running
 char GUIRunning = 1;
 
-// Shutdown function
-void Splash() {
-    
-    // Helper variables
-    unsigned short x;
-    unsigned short y;
-    unsigned char mov;
+// Function to show the splash screen
+short Splash() {
 
-    // Print text on boot screen
-    GM_PutStr("GUI for UI(286)", 260, 235, C_WHITE, C_NONE);
-    GM_PutStr("Now loading...", 264, 260, C_CYAN, C_NONE);
+    // Initialize variables
+    struct BMPHeader __far* header1;
+    struct BMPInfoHeader __far* header2;
+    char __far* file = (char __far*) 0x10000000L;
+    char __far* screen = (char __far*) ADDR_VGA_320x200;
+    char __far* end;
+    unsigned short width, height, x, y, i;
+    unsigned char L, C;
+    unsigned char parse_complete = 0;
+    short res;
 
-    // The loading bar (updates every 0.25 seconds)
-    for (mov = 0; mov < 16; mov++) {
-        for (x = 0; x < 640; x++) {
-            for (y = 0; y < 15; y++) {
-                GM_PutPixel(x, y, ((x / 40) + mov) & 0xF);
-            }
+    // Load the image bitmap into 0x10000
+    res = OpenFile("SPLASH.RLE", file);
+    if (res < 0) return -1;
+
+    // Ensure that the file can be parsed properly (must be an 8bpp RLE BMP file)
+    header1 = (struct BMPHeader __far*) 0x10000000L;
+    header2 = (struct BMPInfoHeader __far*) 0x1000000EL;
+    if (header1->magic != 0x4D42) return -2;
+    if (header2->compression != 1) return -3;
+    if (header2->bpp != 8) return -4;
+
+    // For now, ignore color palette and jump straight to the image (you used the standard VGA palette as a base right?)
+    file += header1->offset;
+    end += header1->fsize;
+    width = header2->w;
+    height = header2->h;
+
+    // Position the bitmap so that it is centered
+    y = (BOOT_HEIGHT + height) / 2 - 5;
+    x = (BOOT_WIDTH - width) / 2;
+
+    // Set to the glorious 256-color VGA mode
+    SetGraphicsMode(MODE_320x200x256);
+
+    // Parse the image until it is told to stop
+    while (!parse_complete) {
+        
+	// Get the current and next value (normally the first is length and the second is the color)
+	L = *file;
+        C = *(file+1);
+
+	// Check for flag
+	if (L == 0) {
+	  
+            // The next byte after a 0x0 value determines the special action to take
+	    switch (C) {
+
+		// 0x0 after the 0x0 indicates a new row
+		case 0:
+			x = (BOOT_WIDTH - width) / 2;
+			y--;
+			break;
+
+		// 0x1 after the 0x0 indicates the end of the bitmap
+		case 1:
+			parse_complete = 1;
+			break;
+
+		// 0x2 after 0x0 is not covered currently; it just determines how many to move up and to the right respectively
+		// Otherwise, 0x3 to 0xFF after the 0x0 gives a number of raw pixels to write (the aforementioned 0x3-0xFF is the number
+		default:
+
+			// Plot the raw pixels
+			file += 2;
+			for (i = C; i > 0; i--) {	
+				screen[y * BOOT_WIDTH + x] = *file;
+				file++;
+				x++;
+			}
+
+			// Skip over padding bytes by aligning to the largest nearest even address, then continue to next iteration
+			if (((unsigned long) file % 2) == 1) file++;
+		       	continue;	
+	    }
+
+	// Otherwise color the given amount of pixels with the given color
+	} else while (L > 0) {
+            screen[y * BOOT_WIDTH + x] = C;
+            x++;
+            L--;
         }
-        Delay(150000);
+
+	// Move to the next set
+	file += 2;
     }
+
+    // Create a top bar (odd number bitmap heights could cause the image to be displayed 1 pixel lower
+    for (x = 0; x < 320; x++) screen[x] = 32 + (x / 23);
+
+    // Display outline for progress bar at bottom (white outline, black fill, with a little bit of light at the top half)
+    for (x = 0; x < BOOT_WIDTH; x++) {
+	for (y = BOOT_HEIGHT - 10; y < BOOT_HEIGHT; y++) {
+		if (y == BOOT_HEIGHT - 10 || y == BOOT_HEIGHT - 1) C = C_WHITE;
+		else if (y > BOOT_HEIGHT - 10 && y < BOOT_HEIGHT - 5) C = C_DARKGREY;
+		else C = C_BLACK;
+		screen[y * BOOT_WIDTH + x] = C;
+	}
+    }
+
+    // Simulate progress bar going on the screen
+    for (x = 0; x < BOOT_WIDTH; x++) {
+	    for (y = BOOT_HEIGHT - 9; y < BOOT_HEIGHT - 1; y++) {
+		if (y < 195) C = C_LIGHTRED;
+		else C = C_RED;
+		screen[y * BOOT_WIDTH + x] = C;
+	    }
+	    Delay(30000);
+    }
+
+    // Go back to the main program to load the desktop
+    return 0;
+
 }
 
 // Shutdown function
@@ -110,7 +209,7 @@ void guiroot() {
     unsigned int i = 0;
     unsigned int y = 324;
     unsigned int x = 280;
-    char c, m, n;
+    char c, m, n, res;
     unsigned char color = 0;
     struct MouseInfo* mouse_state;
     unsigned short clicked_x = 0xFFFF;
@@ -145,13 +244,20 @@ void guiroot() {
     panel_clock.SetColor(C_TEAL);
     p.AddWidget(&panel_clock);
 
-    // Set the screen mode to be Mode 0x12 and point a buffer at memory
+    // Set graphics mode and use splash if image file is found.
     SetGraphicsMode(MODE_640x480x16);
+    res = Splash();
 
-    // Start boot splash
-    Splash();
+    // Display an error if the splash screen could not be processed
+    if (res < 0) {
+    	GM_PutStr("WARNING: There was an error processing SPLASH.RLE", 5, 5, C_LIGHTRED, C_BLACK);
+	GM_PutStr("Error Code:", 5, 15, C_WHITE, C_BLACK);
+	GM_PutUInt(res, 100, 15, C_YELLOW, C_BLACK);
+    	Delay(5000000);
+    }
 
     // Clear the desktop with blue
+    SetGraphicsMode(MODE_640x480x16);
     GM_BlankScreen(C_BLUE);
 
     // Draw the desktop background
