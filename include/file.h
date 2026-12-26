@@ -23,7 +23,7 @@ struct FATEntry {
     unsigned long size;
 };
 
-// Function to find a file on the disk; -1 = no file, 0..MAX_ENTRIES-1 = index of file
+// Function to find a file on the disk; 0 = no file, pointer to the file on the table if found
 struct FATEntry* FindFile(char* name, struct FATEntry* fileSource);
 
 // Functions to open, create, and delete files on the disk

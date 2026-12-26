@@ -60,10 +60,9 @@ short Splash() {
     unsigned short width, height, x, y, i;
     unsigned char L, C;
     unsigned char parse_complete = 0;
-    short res;
 
     // Load the image bitmap into 0x10000
-    res = OpenFile("SPLASH.RLE", file);
+    short res = OpenFile("SPLASH.RLE", file);
     if (res < 0) return -1;
 
     // Ensure that the file can be parsed properly (must be an 8bpp RLE BMP file)
@@ -209,7 +208,8 @@ void guiroot() {
     unsigned int i = 0;
     unsigned int y = 324;
     unsigned int x = 280;
-    char c, m, n, res;
+    char c, m, n;
+    short res;
     unsigned char color = 0;
     struct MouseInfo* mouse_state;
     unsigned short clicked_x = 0xFFFF;

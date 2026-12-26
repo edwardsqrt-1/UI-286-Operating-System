@@ -4,111 +4,69 @@
 struct FATEntry* FindFile(char* name, struct FATEntry* fileSource) {
 
     // Pre-declare indices
-    short match_base, match_ext; 
-    char* dest;
-    char* src;
-    char c;
-    unsigned short e = 0, i = 0, n = 0;
+    short match_b, match_e;
+    char* src_base;
+    char* src_extension;
+    unsigned short e = 0, i = 0;
     for (i = 0; i < 12 && name[i] != 0; i++) if (name[i] >= 'a' && name[i] <= 'z') name[i] -= 0x20;
 
     // Find an entry that matches the pattern
     for (e = 0; e < MAX_ENTRIES && fileSource->name[0] != 0; e++, fileSource++) {
 
-        // Skip deleted entries (starts with 0xE5)
-        if (fileSource->name[0] == 0xE5) continue;
+        // Set the base and extension pointers properly
+        src_base = name;
+        src_extension = name;
+        while (*src_extension != '.' && *src_extension != 0) src_extension++;
+        if (*src_extension == '.') src_extension++;
 
-        // Initialize indices
-        match_base = 1;
-        dest = fileSource->name;
-        src = name;
-        i = 0;
-
-        // Compare the two basenames
-        while ((*dest != ' ') && (i < 8)) {
-            if (*src != *dest) {
-                match_base = 0;
-                break;
-            }
-
-            // Increment indices
-            ++i; ++src; ++dest;
-
-            // Compare end of string characters
-            if ((*dest == ' ' || i == 8) && (*src != ' ' && *src != '.' && *src != 0)) {
-                match_base = 0;
-                break;
+        // Check for matching extension
+	match_e = 1;
+        for (i = 0; i < 3 && match_e; i++) {
+            if (src_extension[i] != fileSource->extension[i]) {
+                if (src_extension[i] == 0 && fileSource->extension[i] == ' ') break;
+                else match_e = 0;
             }
         }
+        if (!match_e) continue;
 
-        // If the base name does not match, move on to the next file
-        if (match_base != 1) continue;
-
-        // Re-initialize indexes to begin comparing the extensions
-        match_ext = 1;
-        dest = fileSource->extension;
-        src = name+1;
-        e = 0;
-        c = *(src-1);
-        while (c != '.' && c != 0) {
-            ++src;
-            c = *(src-1);
-        }
-
-        // Compare the extensions
-        match_ext = 1;
-        while (e < 3 && *dest != ' ') {
-        
-            // Compare characters
-            if (*src != *dest) {
-                match_ext = 0;
-                break;
+        // Check for matching basename
+	match_b = 1;
+        for (i = 0; i < 8 && match_b; i++) {
+            if (src_base[i] != fileSource->name[i]) {
+                if ((src_base[i] == '.' || src_base[i] == 0) && fileSource->name[i] == ' ') break;
+                else match_b = 0;
             }
-
-            // Increment indices
-            ++e; ++src; ++dest;
-            c = *dest;
-
-            // Ensure that if the end of the extension is reached, 
-            if (c == ' ' || e == 3) {
-                c = *src;
-                if (c != 0) {
-                    match_ext = 0;
-                    break;
-                }
-            }
-        
-
         }
-          
-        // Continue if entry doesn't match, proceed out of loop if there is a match
-        if (match_ext != 1) continue;
-        else break;
+        if (!match_b) continue;
+
+        // A matching file was found, return the pointer to it
+        if (match_b && match_e) return fileSource;
 
     }
 
-    // Return the pointer to the file entry if one exists
-    if (match_base && match_ext) return fileSource;
-    else return 0;
+    // If it exits the loop normally, it could not find a matching file
+    return 0;
 
-    
 }
 
 // Open a file and place the contents in a memory address
 short OpenFile(char* name, char __far* addr) {
 	
+    // Initialize variables and read the sector
     struct FATEntry* ent;
-    char res = ReadSector(SPF+3, 0x10000L, (MAX_ENTRIES*0x40) / 512, 0);
     unsigned long addr_int = (unsigned long) addr;
+    char res = ReadSector(SPF+3, 0x7C00, (MAX_ENTRIES*0x40) / 512, 0);
     //if (res < 0) return -1;
-                
-    ent = FindFile(name, (struct FATEntry*) mem(0x10000L));
+               
+    // Find the relating entry for the file; return -2 if failed to find one  
+    ent = FindFile(name, (struct FATEntry*) mem(0x7C00));
     if (!ent) return -2;
 
     // Load entry
     res = ReadSector((ent->sector)+(SPF+3+ROOT_DIRS)*SPC - 2, (addr_int >> 12) + (addr_int & 0xFFFF), (ent->size >> 9), 0);
     //if (res == -1) return -1;
 
-    // Return if successful
+    // Return 0 if successful
     return 0;
 }
 
@@ -201,7 +159,6 @@ short DeleteFile(char* name, struct FATEntry* fileSource) {
     // Pre-declare entries
     short res;
     struct FATEntry* fileEntry; 
-    unsigned short e = 0, i = 0, n = 0;
 
     // Load disk sector containing the table of files
     res = ReadSector(SPF+3, ptr(fileSource), (MAX_ENTRIES*0x40) / 512, 0);
